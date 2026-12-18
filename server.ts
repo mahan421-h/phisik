@@ -106,6 +106,24 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'physics-chapter-9-studio' });
 });
 
+app.get('/api/download-pdf', (_req, res) => {
+  const candidates = [
+    path.resolve(process.cwd(), 'public', 'fasl9-physics8.pdf'),
+    path.resolve(process.cwd(), 'dist', 'fasl9-physics8.pdf'),
+  ];
+  const pdfPath = candidates.find((p) => fs.existsSync(p));
+  if (!pdfPath) {
+    res.status(404).json({ error: 'فایل PDF کتابچه یافت نشد.' });
+    return;
+  }
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="fasl9-physics8.pdf"; filename*=UTF-8''${encodeURIComponent('فصل-نه-فیزیک-هشتم.pdf')}`
+  );
+  res.sendFile(pdfPath);
+});
+
 app.post('/api/analyze-document', upload.single('file'), async (req, res) => {
   let tempPath: string | undefined;
   let uploadedFileName: string | undefined;

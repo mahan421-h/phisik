@@ -1,0 +1,42 @@
+{
+  "pdfUrl": "/fasl9-physics8.pdf",
+  "fileName": "fasl9-physics8.pdf",
+  "downloadName": "فصل-نه-فیزیک-هشتم.pdf",
+  "totalPages": 221,
+  "sourcePages": 190,
+  "keptUniqueSourcePages": 158,
+  "removedDuplicatePages": 32,
+  "typedDescriptiveCount": 145,
+  "typedMcqCount": 124,
+  "fileSizeMB": 26.55,
+  "sectionJumps": [
+    {
+      "label": "جلد",
+      "page": 1
+    },
+    {
+      "label": "فهرست",
+      "page": 2
+    },
+    {
+      "label": "درسنامه استاد",
+      "page": 3
+    },
+    {
+      "label": "فرمول و نکات",
+      "page": 44
+    },
+    {
+      "label": "تشریحی (سوال←جواب)",
+      "page": 67
+    },
+    {
+      "label": "تست‌ها (سوال←جواب)",
+      "page": 120
+    },
+    {
+      "label": "پاسخنامه‌ها",
+      "page": 204
+    }
+  ]
+}

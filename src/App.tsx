@@ -1,27 +1,20 @@
 import React, { useState } from 'react';
-import { Printer } from 'lucide-react';
-import { BookCover } from './components/BookCover';
+import { Download } from 'lucide-react';
+import { RealPdfViewer } from './components/RealPdfViewer';
 import {
-  DescriptiveBankSection,
-  FormulaCheatSheet,
-  LessonChapterCard,
   LessonsReaderView,
-  McqBankSection,
   QuestionsBankView,
 } from './components/StudyBookView';
 import { DocumentAnalyzer } from './components/DocumentAnalyzer';
 import { GoogleDocsExport } from './components/GoogleDocsExport';
-import { BOOK_META, LESSON_SECTIONS } from './data/physicsBookPart1';
+import { BOOK_META } from './data/physicsBookPart1';
+import pdfMeta from './data/generatedPdfMeta.json';
 
-type AppTab = 'cover' | 'lessons' | 'questions' | 'tools';
+type AppTab = 'pdf' | 'lessons' | 'questions' | 'tools';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<AppTab>('cover');
+  const [activeTab, setActiveTab] = useState<AppTab>('pdf');
   const [pendingAppend, setPendingAppend] = useState<{ title: string; content: string } | null>(null);
-
-  const handlePrintPdf = () => {
-    window.print();
-  };
 
   const handleSendToDocs = (title: string, content: string) => {
     setPendingAppend({ title, content });
@@ -30,24 +23,24 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F6F1] text-[#1C1917]">
-      {/* Strict 3-zone single-row Top Bar Contract */}
-      <header className="no-print sticky top-0 z-30 bg-[#F8F6F1]/95 backdrop-blur border-b border-stone-200">
-        <div className="max-w-[1160px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Brand wordmark (1 line) */}
+      {/* Strict 3-zone single-row Top Bar */}
+      <header className="sticky top-0 z-30 bg-[#F8F6F1]/95 backdrop-blur border-b border-stone-200">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+          {/* Zone 1: Brand wordmark */}
           <button
-            onClick={() => setActiveTab('cover')}
+            onClick={() => setActiveTab('pdf')}
             className="text-lg font-extrabold text-[#1E3A8A] whitespace-nowrap shrink-0 cursor-pointer"
           >
             {BOOK_META.title}
           </button>
 
-          {/* Zone 2: 4 concise single-line nav links */}
+          {/* Zone 2: Concise single-line nav links */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-stone-600">
             {(
               [
-                ['cover', 'جلد و فهرست'],
-                ['lessons', 'درسنامه کامل'],
-                ['questions', 'بانک سوالات'],
+                ['pdf', 'فایل PDF کتابچه'],
+                ['lessons', 'مرور متنی درسنامه'],
+                ['questions', 'بانک تست تعاملی'],
                 ['tools', 'تحلیل و گوگل‌داکس'],
               ] as [AppTab, string][]
             ).map(([id, label]) => (
@@ -65,15 +58,16 @@ export default function App() {
             ))}
           </nav>
 
-          {/* Zone 3: 1 primary action */}
+          {/* Zone 3: Direct real PDF download button */}
           <div className="shrink-0">
-            <button
-              onClick={handlePrintPdf}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#1E3A8A] rounded-lg hover:bg-[#1e3170] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            <a
+              href="/api/download-pdf"
+              download={pdfMeta.downloadName}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-[#1E3A8A] rounded-lg hover:bg-[#162d6b] transition-colors whitespace-nowrap shrink-0"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span>خروجی PDF</span>
-            </button>
+              <Download className="w-3.5 h-3.5" />
+              <span>دانلود PDF</span>
+            </a>
           </div>
         </div>
 
@@ -81,9 +75,9 @@ export default function App() {
         <nav className="md:hidden flex items-center gap-1 overflow-x-auto px-3 pb-2 border-t border-stone-200/70 pt-2">
           {(
             [
-              ['cover', 'جلد'],
+              ['pdf', 'فایل PDF'],
               ['lessons', 'درسنامه'],
-              ['questions', 'سوالات'],
+              ['questions', 'تست و تشریحی'],
               ['tools', 'تحلیل و داکس'],
             ] as [AppTab, string][]
           ).map(([id, label]) => (
@@ -100,20 +94,11 @@ export default function App() {
         </nav>
       </header>
 
-      {/* Main Interactive Workspace (Screen only) */}
-      <main className="no-print flex-1 max-w-[1160px] w-full mx-auto px-4 sm:px-6 py-8">
-        {activeTab === 'cover' && (
-          <BookCover
-            onOpenReader={() => setActiveTab('lessons')}
-            onExportPdf={handlePrintPdf}
-            onOpenDocs={() => setActiveTab('tools')}
-          />
-        )}
-
+      {/* Main Content */}
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {activeTab === 'pdf' && <RealPdfViewer />}
         {activeTab === 'lessons' && <LessonsReaderView />}
-
         {activeTab === 'questions' && <QuestionsBankView />}
-
         {activeTab === 'tools' && (
           <div className="space-y-8">
             <DocumentAnalyzer onSendToGoogleDocs={handleSendToDocs} />
@@ -125,28 +110,13 @@ export default function App() {
         )}
       </main>
 
-      {/* Complete Printable A4 Book (always prints FULL book regardless of active tab!) */}
-      <div className="print-only print-show-answers print-sheet">
-        <BookCover
-          onOpenReader={() => undefined}
-          onExportPdf={() => undefined}
-          onOpenDocs={() => undefined}
-        />
-        <FormulaCheatSheet />
-        {LESSON_SECTIONS.map((chapter) => (
-          <LessonChapterCard key={`print_${chapter.id}`} chapter={chapter} />
-        ))}
-        <div className="print-page-break">
-          <DescriptiveBankSection forceShowAnswers compactMode />
-        </div>
-        <McqBankSection forceShowAnswers compactMode />
-      </div>
-
       {/* Quiet Editorial Footer */}
-      <footer className="no-print border-t border-stone-200 mt-10 py-6 text-center text-xs text-stone-500">
-        <span>{BOOK_META.title}</span>
+      <footer className="border-t border-stone-200 mt-10 py-5 text-center text-xs text-stone-500">
+        <span className="font-bold text-[#1E3A8A]">ساخته شده توسط ماهان همتا (Mahan Hamta)</span>
         <span className="mx-2 text-stone-300">·</span>
-        <span>استخراج و تدوین بدون تکرار از {BOOK_META.sourcePages} صفحه منبع آموزشی</span>
+        <span>
+          {BOOK_META.title} — نسخه واقعی PDF ({pdfMeta.totalPages} صفحه تمام‌صفحه A4 همراه سوال و پاسخ تاییدشده معلم)
+        </span>
       </footer>
     </div>
   );
